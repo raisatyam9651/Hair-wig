@@ -28,18 +28,22 @@ $body .= 'Message: ' . htmlspecialchars($message) . "<br>";
 $body .= 'Source: ' . htmlspecialchars($source) . "<br>";
 
 try {
-    // SMTP Settings (copied from RF- Update)
+    // SMTP Settings (Zoho Mail)
     $mail->isSMTP();
-    $mail->Host = 'smtp.hostinger.com';
+    $mail->Host = 'smtp.zoho.in';
     $mail->SMTPAuth = true;
-    $mail->Username = 'contact@retrofusion.in';
-    $mail->Password = '#tORTx2j30';
-    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-    $mail->Port = 587;
+    $mail->Username = 'websiteleads@dencespot.com';
+    $mail->Password = 'a*Yt-h9*a-GKa8S';
+    $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+    $mail->Port = 465;
+    $mail->CharSet = 'UTF-8';
 
     // Email Settings (default recipients)
-    $mail->setFrom('contact@retrofusion.in', $name);
-    $mail->addAddress('satyamrai374@gmail.com', 'New Lead');
+    $mail->setFrom('websiteleads@dencespot.com', 'Growig Hair Solution Website');
+    if (!empty($email) && $email !== 'Not provided') {
+        $mail->addReplyTo($email, $name);
+    }
+    $mail->addAddress('satyamrai374@gmail.com', 'Satyam Rai');
     $mail->addAddress('growighairsolution@gmail.com', 'Growig Hair Solution');
 
     $mail->Subject = 'New Lead: Growig Hair Solution Website';
@@ -74,6 +78,7 @@ try {
     echo "<script> window.location.href = 'thank-you.php'; </script>";
 }
 catch (Exception $e) {
+    file_put_contents('lead_log.txt', date('[Y-m-d H:i:s] ') . "SMTP Error: " . $mail->ErrorInfo . " | Exception: " . $e->getMessage() . "\n", FILE_APPEND);
     echo "<script>
         alert('Something went wrong, Please try again later');
         window.history.back();
