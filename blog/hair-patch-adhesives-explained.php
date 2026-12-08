@@ -114,7 +114,7 @@ $custom_head_links = '<meta name="robots" content="index, follow" />';
                 <div class="lg:col-span-8">
                     <!-- Featured Image -->
                     <div class="rounded-3xl overflow-hidden royal-shadow mb-12 border border-surface-variant/30">
-                        <img src="../assets/hair-maintance.jpg" alt="<?php echo htmlspecialchars($blog_post['title']); ?>" class="w-full h-auto object-cover max-h-[450px]" />
+                        <img src="../assets/<?php echo htmlspecialchars($blog_post['image'] ?? 'hair-maintance.jpg'); ?>" alt="<?php echo htmlspecialchars($blog_post['title']); ?>" class="w-full h-auto object-cover max-h-[450px]" />
                     </div>
 
                     <!-- Content Area -->
@@ -271,7 +271,7 @@ $custom_head_links = '<meta name="robots" content="index, follow" />';
                 <?php foreach ($other_posts as $post): ?>
                     <div class="glass-card rounded-3xl overflow-hidden royal-shadow border border-primary/5 hover:-translate-y-2 transition-all duration-300 flex flex-col h-full bg-[#fcf9f4]">
                         <div class="relative h-48 w-full overflow-hidden">
-                            <img src="../assets/hair-maintance.jpg" alt="<?php echo htmlspecialchars($post['title']); ?>" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+                            <img src="../assets/<?php echo htmlspecialchars($post['image'] ?? 'hair-maintance.jpg'); ?>" alt="<?php echo htmlspecialchars($post['title']); ?>" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
                             <span class="absolute top-4 left-4 bg-primary text-white text-[10px] font-label-md px-3 py-1 rounded-full uppercase tracking-wider"><?php echo htmlspecialchars($post['category']); ?></span>
                         </div>
                         <div class="p-6 flex flex-col justify-between flex-grow">

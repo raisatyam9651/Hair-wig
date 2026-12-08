@@ -1,3 +1,4 @@
+
 # blogging strategy for growig hair solution
 
 This document outlines the content creation strategy, SEO guidelines, formatting rules, and writing constraints for all future blogs published on the Growig Hair Solution website.

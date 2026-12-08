@@ -221,7 +221,7 @@ if (strpos($_SERVER['PHP_SELF'], '/blog/') !== false) {
             $current_metadata = [
                 'title' => $blog_post['title'] . ' | Growig Hair Solution',
                 'description' => $blog_post['description'],
-                'url' => 'https://growighairsolution.com/blog/' . $blog_post['slug'] . '/',
+                'url' => 'https://growighairsolution.com/blog/' . $blog_post['slug'],
                 'image' => 'https://growighairsolution.com/assets/' . $blog_post['image'],
                 'type' => 'article'
             ];
@@ -811,16 +811,39 @@ if ($is_service) {
 }
 
 if ($current_metadata['type'] === 'article') {
+    // Publish time: 7:00 AM IST on the post date (set by blog-data.php); modified only when a post sets 'modified'.
+    $article_published = !empty($blog_post['published_at']) ? $blog_post['published_at']
+        : (isset($blog_post['date']) ? date('c', strtotime($blog_post['date'])) : date('c'));
+    $article_modified = $article_published;
+    if (!empty($blog_post['modified'])) {
+        $growig_mod = DateTime::createFromFormat('!F j, Y H:i', $blog_post['modified'] . ' 07:00', new DateTimeZone('Asia/Kolkata'));
+        if ($growig_mod) { $article_modified = $growig_mod->format('c'); }
+    }
+    $article_lang = (isset($blog_post['category']) && $blog_post['category'] === 'Hindi Guide') ? 'hi-IN' : 'en-IN';
+    $article_words = isset($blog_post['content'])
+        ? count(preg_split('/\s+/u', trim(html_entity_decode(strip_tags($blog_post['content']))), -1, PREG_SPLIT_NO_EMPTY)) : 0;
     $article_schema = [
         "@context" => "https://schema.org",
         "@type" => "BlogPosting",
         "headline" => isset($blog_post['title']) ? $blog_post['title'] : $current_metadata['title'],
         "description" => $current_metadata['description'],
         "image" => [
-            $current_metadata['image']
+            "@type" => "ImageObject",
+            "url" => $current_metadata['image'],
+            "width" => 1200,
+            "height" => 675
         ],
-        "datePublished" => isset($blog_post['date']) ? date('c', strtotime($blog_post['date'])) : date('c'),
-        "dateModified" => date('c'),
+        "datePublished" => $article_published,
+        "dateModified" => $article_modified,
+        "url" => $current_metadata['url'],
+        "inLanguage" => $article_lang,
+        "articleSection" => isset($blog_post['category']) ? $blog_post['category'] : 'Hair Care',
+        "wordCount" => $article_words,
+        "isPartOf" => [
+            "@type" => "Blog",
+            "name" => "Growig Hair Solution Blog",
+            "url" => "https://growighairsolution.com/blog/"
+        ],
         "mainEntityOfPage" => [
             "@type" => "WebPage",
             "@id" => $current_metadata['url']
@@ -854,6 +877,9 @@ if ($current_metadata['type'] === 'article') {
             "url" => "https://growighairsolution.com/about"
         ]
     ];
+    if (empty($article_words)) {
+        unset($article_schema['wordCount']);
+    }
 }
 
 // 5. CollectionPage Schema
@@ -1169,6 +1195,15 @@ if ($page === 'index') {
 <meta name="publisher" content="Growig Hair Solution" />
 <?php if ($current_metadata['type'] === 'article'): ?>
 <meta property="article:author" content="https://www.facebook.com/growighairsolution" />
+<?php if (!empty($article_published)): ?>
+<meta property="article:published_time" content="<?php echo $article_published; ?>" />
+<meta property="article:modified_time" content="<?php echo $article_modified; ?>" />
+<?php endif; ?>
+<?php if (!empty($blog_post['category'])): ?>
+<meta property="article:section" content="<?php echo htmlspecialchars($blog_post['category']); ?>" />
+<?php endif; ?>
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="675" />
 <meta property="article:publisher" content="https://www.facebook.com/growighairsolution" />
 <?php endif; ?>
 
